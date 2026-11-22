@@ -8,6 +8,7 @@
 namespace TekSecurity\Modules;
 
 use TekSecurity\Core\Options;
+use TekSecurity\Helpers\Counter;
 use TekSecurity\Helpers\Logger;
 use TekSecurity\Helpers\Totp;
 use WP_Error;
@@ -98,6 +99,26 @@ class TwoFactor {
 	}
 
 	/**
+	 * Whether a user has to set two-factor up before they may sign in.
+	 *
+	 * True only for a required, not yet configured user whose grace period is
+	 * over. Everyone else — already configured, not required, or still inside
+	 * the grace period — must never reach the enrolment screen.
+	 *
+	 * @param int $user_id User id.
+	 * @return bool
+	 */
+	public static function must_enrol( $user_id ) {
+		if ( ! self::is_required( $user_id ) || self::is_configured( $user_id ) ) {
+			return false;
+		}
+
+		$due = self::due_at( $user_id );
+
+		return null === $due || time() >= $due;
+	}
+
+	/**
 	 * The date by which a user must finish setting up, or null when there is no grace period.
 	 *
 	 * @param int $user_id User id.
@@ -168,7 +189,21 @@ class TwoFactor {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$code = sanitize_text_field( wp_unslash( $_POST['teksec_2fa_code'] ) );
 
+			// A cap per account, whatever the address: this path has no login
+			// token to count against, and a botnet would otherwise get five
+			// guesses per IP at a six-digit code.
+			$key      = 'teksec_2fa_inline_' . $user->ID;
+			$attempts = Counter::hit( $key, self::TOKEN_LIFETIME * MINUTE_IN_SECONDS );
+
+			if ( $attempts > self::MAX_CODE_ATTEMPTS ) {
+				return new WP_Error(
+					'teksecurity_2fa_locked',
+					__( '<strong>Too many wrong codes.</strong> Wait a few minutes and sign in again.', 'teksecurity' )
+				);
+			}
+
 			if ( self::verify_code( $user->ID, $code ) ) {
+				delete_transient( $key );
 				return $user;
 			}
 
@@ -184,9 +219,7 @@ class TwoFactor {
 
 		// Not enrolled. Inside the grace period they carry on with a password;
 		// once the deadline passes they must set two-factor up to get in.
-		$due = self::due_at( $user->ID );
-
-		if ( null === $due || time() >= $due ) {
+		if ( self::must_enrol( $user->ID ) ) {
 			$this->hand_off( $user, 'teksec_enrol' );
 		}
 
@@ -208,7 +241,7 @@ class TwoFactor {
 			$this->send_email_code( $user );
 		}
 
-		$token = self::issue_login_token( $user->ID, self::intended_redirect( $user ) );
+		$token = self::issue_login_token( $user->ID, self::intended_redirect( $user ), $action );
 
 		wp_safe_redirect(
 			add_query_arg(
@@ -216,6 +249,7 @@ class TwoFactor {
 					'action'       => $action,
 					'teksec_user'  => $user->ID,
 					'teksec_token' => rawurlencode( $token ),
+					'teksec_nonce' => wp_create_nonce( 'teksec_screen_' . $user->ID ),
 				),
 				wp_login_url()
 			)
@@ -288,9 +322,10 @@ class TwoFactor {
 	 *
 	 * @param int    $user_id     User id.
 	 * @param string $redirect_to Where to go once the code checks out.
+	 * @param string $screen      Screen the token is good for: teksec_2fa or teksec_enrol.
 	 * @return string The raw token, for the URL.
 	 */
-	public static function issue_login_token( $user_id, $redirect_to = '' ) {
+	public static function issue_login_token( $user_id, $redirect_to = '', $screen = 'teksec_2fa' ) {
 		$token = wp_generate_password( 32, false, false );
 
 		update_user_meta(
@@ -300,6 +335,7 @@ class TwoFactor {
 				'hash'     => wp_hash_password( $token ),
 				'expires'  => time() + self::TOKEN_LIFETIME * MINUTE_IN_SECONDS,
 				'redirect' => $redirect_to,
+				'screen'   => $screen,
 				'failures' => 0,
 			)
 		);
@@ -376,7 +412,7 @@ class TwoFactor {
 				'action'      => 'blocked',
 				'method'      => Firewall::method(),
 				'path'        => Firewall::uri(),
-				'matched_in'  => 'teksec_2fa_code (body)',
+				'matched_in'  => 'login (2fa)',
 				'payload'     => sprintf(
 					'%1$d wrong codes for %2$s',
 					(int) $stored['failures'],
@@ -710,8 +746,10 @@ class TwoFactor {
 		$token   = sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE_TRUSTED ] ) );
 		$trusted = (array) get_user_meta( $user_id, self::META_TRUSTED, true );
 
+		$hash = hash( 'sha256', $token );
+
 		foreach ( $trusted as $entry ) {
-			if ( isset( $entry['token'], $entry['expires'] ) && hash_equals( (string) $entry['token'], $token ) && $entry['expires'] > time() ) {
+			if ( isset( $entry['token'], $entry['expires'] ) && hash_equals( (string) $entry['token'], $hash ) && $entry['expires'] > time() ) {
 				return true;
 			}
 		}
@@ -744,8 +782,10 @@ class TwoFactor {
 			)
 		);
 
+		// Only a hash is stored, so a copy of the database cannot be replayed
+		// as a trusted browser. The raw token lives in the cookie alone.
 		$trusted[] = array(
-			'token'   => $token,
+			'token'   => hash( 'sha256', $token ),
 			'expires' => $expires,
 		);
 
@@ -757,6 +797,27 @@ class TwoFactor {
 	/* --------------------------------------------------------------------- *
 	 * Admin listings
 	 * --------------------------------------------------------------------- */
+
+	/**
+	 * Whether the current site's administrators may manage this user's two-factor state.
+	 *
+	 * User accounts and their meta are shared across a multisite network, so
+	 * without this check an administrator of one site could require, release,
+	 * remind or reset a user who only belongs to another site. On a single
+	 * site every existing user qualifies.
+	 *
+	 * @param int $user_id User id.
+	 * @return bool
+	 */
+	public static function can_manage_user( $user_id ) {
+		$user_id = (int) $user_id;
+
+		if ( $user_id < 1 || ! get_userdata( $user_id ) ) {
+			return false;
+		}
+
+		return ! is_multisite() || is_user_member_of_blog( $user_id, get_current_blog_id() );
+	}
 
 	/**
 	 * Every user required to use two-factor, shaped for the admin.
@@ -773,7 +834,14 @@ class TwoFactor {
 			)
 		);
 
-		return array_map( array( __CLASS__, 'shape_user' ), $query->get_results() );
+		$users = array_filter(
+			$query->get_results(),
+			static function ( $user ) {
+				return self::can_manage_user( $user->ID );
+			}
+		);
+
+		return array_map( array( __CLASS__, 'shape_user' ), array_values( $users ) );
 	}
 
 	/**
@@ -793,7 +861,7 @@ class TwoFactor {
 
 		$out = array();
 		foreach ( $query->get_results() as $user ) {
-			if ( self::is_required( $user->ID ) ) {
+			if ( self::is_required( $user->ID ) || ! self::can_manage_user( $user->ID ) ) {
 				continue;
 			}
 			$out[] = array(

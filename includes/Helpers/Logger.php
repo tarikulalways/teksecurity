@@ -50,7 +50,9 @@ class Logger {
 			'method'      => self::clean( $event['method'] ?? 'GET', 10 ),
 			'path'        => substr( esc_url_raw( (string) ( $event['path'] ?? '' ) ), 0, 2000 ),
 			'matched_in'  => self::clean( $event['matched_in'] ?? '', 190 ),
-			'payload'     => self::evidence( $event['payload'] ?? '', 2000 ),
+			'payload'     => self::is_secret_field( $event['matched_in'] ?? '' )
+				? '[hidden: sensitive field]'
+				: self::evidence( $event['payload'] ?? '', 2000 ),
 			'ip'          => self::clean( $ip, 45 ),
 			'country'     => self::clean( $event['country'] ?? Ip::country( $ip ), 2 ),
 			'user_agent'  => self::clean( $event['user_agent'] ?? Ip::user_agent(), 500 ),
@@ -74,6 +76,23 @@ class Logger {
 		do_action( 'teksecurity_event_logged', $row );
 
 		return $id;
+	}
+
+	/**
+	 * Whether the matched field holds a password, key, token or code.
+	 *
+	 * The traffic log is readable in the admin and ends up in exports and
+	 * backups, so the value of such a field is never written to it. The rule
+	 * and the field name are still logged, which is what explains the block.
+	 *
+	 * @param string $matched_in Where the match was found, e.g. "pwd (body)".
+	 * @return bool
+	 */
+	protected static function is_secret_field( $matched_in ) {
+		$name = (string) strtok( (string) $matched_in, ' ' );
+
+		return 1 === preg_match( '/pass|pwd|secret|token|nonce|auth|key|otp|2fa|code|cvv|card|cookie/i', $name )
+			|| false !== strpos( (string) $matched_in, '(cookie)' );
 	}
 
 	/**

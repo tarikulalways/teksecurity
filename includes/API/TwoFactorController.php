@@ -278,11 +278,20 @@ class TwoFactorController extends Controller {
 	 * Require two-factor for a set of users.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function add_users( $request ) {
-		foreach ( (array) $request->get_param( 'userIds' ) as $id ) {
-			TwoFactor::set_required( (int) $id, true );
+		$ids = array_map( 'absint', (array) $request->get_param( 'userIds' ) );
+
+		// Check every id first so a bad one changes nothing.
+		foreach ( $ids as $id ) {
+			if ( ! TwoFactor::can_manage_user( $id ) ) {
+				return $this->unmanageable_user();
+			}
+		}
+
+		foreach ( $ids as $id ) {
+			TwoFactor::set_required( $id, true );
 		}
 
 		return $this->get_item( $request );
@@ -292,10 +301,16 @@ class TwoFactorController extends Controller {
 	 * Release a user from the requirement.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function remove_user( $request ) {
-		TwoFactor::set_required( (int) $request->get_param( 'id' ), false );
+		$id = absint( $request->get_param( 'id' ) );
+
+		if ( ! TwoFactor::can_manage_user( $id ) ) {
+			return $this->unmanageable_user();
+		}
+
+		TwoFactor::set_required( $id, false );
 
 		return $this->get_item( $request );
 	}
@@ -307,7 +322,13 @@ class TwoFactorController extends Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function remind( $request ) {
-		$sent = TwoFactor::send_reminder( (int) $request->get_param( 'id' ) );
+		$id = absint( $request->get_param( 'id' ) );
+
+		if ( ! TwoFactor::can_manage_user( $id ) ) {
+			return $this->unmanageable_user();
+		}
+
+		$sent = TwoFactor::send_reminder( $id );
 
 		if ( ! $sent ) {
 			return new WP_Error(
@@ -324,10 +345,16 @@ class TwoFactorController extends Controller {
 	 * Clear a user's two-factor setup.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function reset( $request ) {
-		TwoFactor::reset( (int) $request->get_param( 'id' ) );
+		$id = absint( $request->get_param( 'id' ) );
+
+		if ( ! TwoFactor::can_manage_user( $id ) ) {
+			return $this->unmanageable_user();
+		}
+
+		TwoFactor::reset( $id );
 
 		return $this->get_item( $request );
 	}
@@ -394,5 +421,18 @@ class TwoFactorController extends Controller {
 		unset( $request );
 
 		return new WP_REST_Response( array( 'codes' => TwoFactor::generate_backup_codes( get_current_user_id() ) ) );
+	}
+
+	/**
+	 * The error for a user this site's administrators may not manage.
+	 *
+	 * @return WP_Error
+	 */
+	protected function unmanageable_user() {
+		return new WP_Error(
+			'teksecurity_user_not_found',
+			__( 'That user does not belong to this site.', 'teksecurity' ),
+			array( 'status' => 404 )
+		);
 	}
 }

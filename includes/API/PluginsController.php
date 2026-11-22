@@ -179,10 +179,17 @@ class PluginsController extends Controller {
 			);
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		// REST requests do not load the admin includes. These two provide the
+		// upgrader classes and the filesystem helpers the upgrader calls, and
+		// are used straight away below. plugin.php is already loaded by
+		// Vulnerability::plugins() above.
+		if ( ! class_exists( 'Plugin_Upgrader', false ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
+
+		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
 
 		wp_update_plugins();
 

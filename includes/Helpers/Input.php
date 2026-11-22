@@ -193,7 +193,7 @@ class Input {
 		$out = array();
 
 		foreach ( (array) $_COOKIE as $key => $value ) {
-			if ( 0 === strpos( (string) $key, 'wordpress_' ) || 0 === strpos( (string) $key, 'wp-settings' ) ) {
+			if ( self::is_private_cookie( (string) $key ) ) {
 				continue;
 			}
 
@@ -201,6 +201,36 @@ class Input {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Whether a cookie carries a session, login or trusted-device secret.
+	 *
+	 * These are never inspected, so they can never reach the traffic log:
+	 * core's `wordpress_*` auth cookies (including `wordpress_logged_in_*` and
+	 * `wordpress_sec_*`), the legacy `wordpressuser_*` / `wordpresspass_*` pair,
+	 * `wp-settings-*`, the password-protected-post cookie, the commenter
+	 * cookies, and this plugin's own trusted-device cookie.
+	 *
+	 * @param string $name Cookie name.
+	 * @return bool
+	 */
+	protected static function is_private_cookie( $name ) {
+		$prefixes = array(
+			'wordpress',
+			'wp-settings',
+			'wp-postpass_',
+			'comment_author',
+			'teksec_',
+		);
+
+		foreach ( $prefixes as $prefix ) {
+			if ( 0 === strpos( $name, $prefix ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

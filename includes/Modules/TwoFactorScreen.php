@@ -41,14 +41,20 @@ class TwoFactorScreen {
 	 * @return void
 	 */
 	public function challenge() {
-		list( $user, $entry ) = $this->require_token();
+		list( $user, $entry ) = $this->require_token( 'teksec_2fa' );
 		$error                = '';
+
+		// Only someone who already has a second factor is asked for it.
+		if ( ! TwoFactor::is_configured( $user->ID ) ) {
+			$this->give_up();
+		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( isset( $_POST['teksec_2fa_code'] ) ) {
 			$error = $this->handle_code( $user, $entry );
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['teksec_resend'] ) && 'email' === TwoFactor::method( $user->ID ) ) {
 			check_admin_referer( 'teksec_resend_' . $user->ID );
 			TwoFactor::resend_email_code( $user );
@@ -75,8 +81,15 @@ class TwoFactorScreen {
 	 * @return void
 	 */
 	public function enrol() {
-		list( $user, $entry ) = $this->require_token();
+		list( $user, $entry ) = $this->require_token( 'teksec_enrol' );
 		$error                = '';
+
+		// Enrolment is only for a required user with no second factor yet,
+		// whose grace period has ended. A password alone must never be enough
+		// to replace a second factor that already exists.
+		if ( ! TwoFactor::must_enrol( $user->ID ) ) {
+			$this->give_up();
+		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( isset( $_POST['teksec_2fa_code'] ) ) {
@@ -147,7 +160,7 @@ class TwoFactorScreen {
 		if ( 'email' === $method ) {
 			printf(
 				'<p class="teksec-2fa__note"><a href="%1$s">%2$s</a></p>',
-				esc_url( wp_nonce_url( add_query_arg( 'teksec_resend', '1' ), 'teksec_resend_' . $user->ID ) ),
+				esc_url( $this->resend_url( $user ) ),
 				esc_html__( 'Send a new code', 'teksecurity' )
 			);
 		}
@@ -372,22 +385,65 @@ class TwoFactorScreen {
 	/**
 	 * Load the user named in the URL, or bail out.
 	 *
+	 * Three things must hold: the screen nonce the password step put in the
+	 * URL, the one-time token it stored for this user, and that the token was
+	 * issued for this very screen. A token minted for the code screen cannot
+	 * open the enrolment screen, or the other way round.
+	 *
+	 * @param string $screen Screen being opened: teksec_2fa or teksec_enrol.
 	 * @return array{0: WP_User, 1: array}
 	 */
-	protected function require_token() {
+	protected function require_token( $screen ) {
+		// These are read in order to be verified, on the next lines.
 		// phpcs:disable WordPress.Security.NonceVerification
 		$user_id = isset( $_REQUEST['teksec_user'] ) ? absint( $_REQUEST['teksec_user'] ) : 0;
+		$nonce   = isset( $_REQUEST['teksec_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_nonce'] ) ) : '';
 		$token   = isset( $_REQUEST['teksec_token'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_token'] ) ) : '';
-		// phpcs:enable
+		// phpcs:enable WordPress.Security.NonceVerification
 
-		$user  = $user_id ? get_userdata( $user_id ) : false;
+		if ( ! $user_id || ! wp_verify_nonce( $nonce, 'teksec_screen_' . $user_id ) ) {
+			$this->give_up();
+		}
+
+		$user  = get_userdata( $user_id );
 		$entry = $user ? TwoFactor::check_login_token( $user_id, $token ) : null;
 
-		if ( ! $user || null === $entry ) {
+		if ( ! $user || null === $entry || ! isset( $entry['screen'] ) || $screen !== $entry['screen'] ) {
 			$this->give_up();
 		}
 
 		return array( $user, $entry );
+	}
+
+	/**
+	 * The "send a new code" link, built from the token rather than the current URL.
+	 *
+	 * The current URL is not reliable: after a wrong code the page is the
+	 * result of a POST, and its address no longer carries the token.
+	 *
+	 * @param WP_User $user The user signing in.
+	 * @return string
+	 */
+	protected function resend_url( WP_User $user ) {
+		// Echoing back values require_token() already verified.
+		// phpcs:disable WordPress.Security.NonceVerification
+		$token = isset( $_REQUEST['teksec_token'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_token'] ) ) : '';
+		$nonce = isset( $_REQUEST['teksec_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_nonce'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification
+
+		return wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'        => 'teksec_2fa',
+					'teksec_user'   => $user->ID,
+					'teksec_token'  => rawurlencode( $token ),
+					'teksec_nonce'  => $nonce,
+					'teksec_resend' => '1',
+				),
+				wp_login_url()
+			),
+			'teksec_resend_' . $user->ID
+		);
 	}
 
 	/**
@@ -402,8 +458,11 @@ class TwoFactorScreen {
 	 * @return void
 	 */
 	protected function render( WP_User $user, array $entry, $action, $title, $error, callable $body ) {
-		// phpcs:ignore WordPress.Security.NonceVerification
-		$token = isset( $_REQUEST['teksec_token'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_token'] ) ) : '';
+		// Both were verified by require_token() before this screen was drawn.
+		// phpcs:disable WordPress.Security.NonceVerification
+		$token        = isset( $_REQUEST['teksec_token'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_token'] ) ) : '';
+		$screen_nonce = isset( $_REQUEST['teksec_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['teksec_nonce'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification
 
 		$this->styles();
 
@@ -416,6 +475,7 @@ class TwoFactorScreen {
 
 			<input type="hidden" name="teksec_user" value="<?php echo esc_attr( $user->ID ); ?>" />
 			<input type="hidden" name="teksec_token" value="<?php echo esc_attr( $token ); ?>" />
+			<input type="hidden" name="teksec_nonce" value="<?php echo esc_attr( $screen_nonce ); ?>" />
 			<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $entry['redirect'] ); ?>" />
 			<?php wp_nonce_field( 'teksec_2fa_' . $user->ID ); ?>
 
