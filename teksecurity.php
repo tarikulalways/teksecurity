@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TekSecurity – Firewall, Login Security, Two-Factor Authentication & Malware Scan
  * Description:       Firewall, login protection, two-factor authentication, plugin vulnerability shields and file integrity monitoring for WordPress.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Tekzen
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TEKSEC_VERSION', '1.0.0' );
+define( 'TEKSEC_VERSION', '1.1.0' );
 define( 'TEKSEC_DB_VERSION', '1' );
 define( 'TEKSEC_FILE', __FILE__ );
 define( 'TEKSEC_PATH', plugin_dir_path( __FILE__ ) );
