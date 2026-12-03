@@ -105,15 +105,18 @@ class Alerts {
 			return;
 		}
 
+		$types = \TekSecurity\Helpers\Rules::types();
+		$type  = isset( $types[ $event['type'] ] ) ? $types[ $event['type'] ]['label'] : $event['type'];
+
 		$this->send(
 			sprintf(
 				/* translators: 1: attack type, 2: site name. */
 				__( '[%1$s] Attack blocked on %2$s', 'teksecurity' ),
-				ucfirst( str_replace( '_', ' ', $event['type'] ) ),
+				$type,
 				self::site_name()
 			),
 			sprintf(
-				/* translators: 1: rule name, 2: IP address, 3: method and path, 4: admin URL. */
+				/* translators: 1: rule name, 2: IP address, 3: method and path, 4: site URL, 5: traffic log URL. */
 				__( "TekSecurity blocked a request on %4\$s.\n\nRule: %1\$s\nFrom: %2\$s\nRequest: %3\$s\n\nOpen the traffic log: %5\$s", 'teksecurity' ),
 				$event['ruleName'],
 				$event['ip'],

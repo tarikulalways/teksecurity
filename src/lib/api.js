@@ -1,3 +1,5 @@
+import { __ } from '@wordpress/i18n';
+
 /**
  * Thin wrapper over the TekSecurity REST namespace.
  */
@@ -50,7 +52,7 @@ async function request( method, path, body, query ) {
 	if ( ! response.ok ) {
 		const error = new Error(
 			( data && data.message ) ||
-				'Something went wrong. Please try again.'
+				__( 'Something went wrong. Please try again.', 'teksecurity' )
 		);
 		error.code = data && data.code;
 		error.status = response.status;

@@ -7,6 +7,8 @@
 
 namespace TekSecurity\Helpers;
 
+use TekSecurity\Core\Options;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -338,8 +340,19 @@ class Rules {
 			'TS-BF-7001'   => __( 'Login attempt limit exceeded', 'teksecurity' ),
 			'TS-BF-7002'   => __( 'Login attempt with a blocked username', 'teksecurity' ),
 			'TS-BF-7004'   => __( 'XML-RPC logins are turned off', 'teksecurity' ),
+			'TS-BF-7005'   => __( 'Two-factor code guessing', 'teksecurity' ),
 			'TS-IP-0001'   => __( 'Address is on your blocklist', 'teksecurity' ),
 		);
+
+		// Rate-limit rows are named after the limit that was hit.
+		if ( 0 === strpos( (string) $rule_id, 'TS-RL-' ) ) {
+			$label = Options::rule_label( strtolower( substr( $rule_id, 6 ) ) );
+
+			if ( '' !== $label ) {
+				/* translators: %s: name of a rate limit, e.g. "Login page". */
+				return sprintf( __( '%s rate limit', 'teksecurity' ), $label );
+			}
+		}
 
 		return isset( $names[ $rule_id ] ) ? $names[ $rule_id ] : $fallback;
 	}

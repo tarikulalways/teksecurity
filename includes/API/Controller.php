@@ -8,6 +8,7 @@
 namespace TekSecurity\API;
 
 use WP_REST_Controller;
+use TekSecurity\Modules\TwoFactor;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,10 +36,13 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Permission check for the endpoints a user may call for their own account.
 	 *
+	 * Only administrators and accounts that are required to use two-factor.
+	 *
 	 * @return bool
 	 */
 	public function self_permission() {
-		return is_user_logged_in();
+		return is_user_logged_in()
+			&& ( current_user_can( 'manage_options' ) || TwoFactor::is_required( get_current_user_id() ) );
 	}
 
 	/**

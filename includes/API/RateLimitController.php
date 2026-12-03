@@ -110,6 +110,10 @@ class RateLimitController extends Controller {
 			$custom = false;
 
 			foreach ( $rules as $patch ) {
+				if ( ! is_array( $patch ) ) {
+					continue;
+				}
+
 				$key = isset( $patch['key'] ) ? sanitize_key( $patch['key'] ) : '';
 
 				if ( ! isset( $existing[ $key ] ) ) {

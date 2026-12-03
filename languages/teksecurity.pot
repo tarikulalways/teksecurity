@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-18T16:31:21+00:00\n"
+"POT-Creation-Date: 2026-12-03T12:58:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: teksecurity\n"
@@ -55,7 +55,7 @@ msgstr ""
 msgid "That plugin is not installed on this site."
 msgstr ""
 
-#: includes/API/PluginsController.php:199
+#: includes/API/PluginsController.php:206
 msgid "The update could not be installed. Try updating from the Plugins screen."
 msgstr ""
 
@@ -77,12 +77,16 @@ msgstr ""
 msgid "That request is no longer in the log."
 msgstr ""
 
-#: includes/API/TwoFactorController.php:225
+#: includes/API/TwoFactorController.php:259
 msgid "Keep at least one sign-in method on."
 msgstr ""
 
-#: includes/API/TwoFactorController.php:315
+#: includes/API/TwoFactorController.php:377
 msgid "The reminder could not be sent. Check that this site can send email."
+msgstr ""
+
+#: includes/API/TwoFactorController.php:475
+msgid "That user does not belong to this site."
 msgstr ""
 
 #: includes/API/UploadsController.php:143
@@ -118,7 +122,7 @@ msgid "Two-factor auth"
 msgstr ""
 
 #: includes/Core/Admin.php:48
-#: includes/Helpers/Rules.php:147
+#: includes/Helpers/Rules.php:149
 #: src/pages/RateLimit.jsx:41
 msgid "Rate limiting"
 msgstr ""
@@ -213,240 +217,250 @@ msgstr ""
 msgid "That range covers your own IP address, so blocking it would lock you out."
 msgstr ""
 
-#: includes/Helpers/Rules.php:26
-#: includes/Helpers/Rules.php:101
+#: includes/Helpers/Rules.php:28
+#: includes/Helpers/Rules.php:103
 msgid "SQL injection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:28
+#: includes/Helpers/Rules.php:30
 msgid "Someone typed database commands into a URL or form field, trying to read or change your database. Your data was not touched."
 msgstr ""
 
-#: includes/Helpers/Rules.php:31
+#: includes/Helpers/Rules.php:33
 msgid "XSS"
 msgstr ""
 
-#: includes/Helpers/Rules.php:33
+#: includes/Helpers/Rules.php:35
 msgid "Someone tried to plant code that would run in your visitors’ browsers, for example to steal logged-in sessions."
 msgstr ""
 
-#: includes/Helpers/Rules.php:36
+#: includes/Helpers/Rules.php:38
 msgid "Auth bypass"
 msgstr ""
 
-#: includes/Helpers/Rules.php:38
+#: includes/Helpers/Rules.php:40
 msgid "Someone tried to act as a logged-in user without a valid login, using a forged or reused security token."
 msgstr ""
 
-#: includes/Helpers/Rules.php:41
-#: includes/Helpers/Rules.php:122
+#: includes/Helpers/Rules.php:43
+#: includes/Helpers/Rules.php:124
 msgid "Privilege escalation"
 msgstr ""
 
-#: includes/Helpers/Rules.php:43
+#: includes/Helpers/Rules.php:45
 msgid "A request tried to give an account more power than it has, such as turning a customer into an administrator."
 msgstr ""
 
-#: includes/Helpers/Rules.php:46
+#: includes/Helpers/Rules.php:48
 msgid "Plugin exploit"
 msgstr ""
 
-#: includes/Helpers/Rules.php:48
+#: includes/Helpers/Rules.php:50
 msgid "Someone targeted a known weakness in one of your installed plugins. A virtual patch stopped it before the plugin saw the request."
 msgstr ""
 
-#: includes/Helpers/Rules.php:51
+#: includes/Helpers/Rules.php:53
 msgid "Malicious upload"
 msgstr ""
 
-#: includes/Helpers/Rules.php:53
+#: includes/Helpers/Rules.php:55
 msgid "Someone tried to upload a file that could run code on your server. The file was rejected and never saved."
 msgstr ""
 
-#: includes/Helpers/Rules.php:56
+#: includes/Helpers/Rules.php:58
 msgid "Brute force"
 msgstr ""
 
-#: includes/Helpers/Rules.php:58
+#: includes/Helpers/Rules.php:60
 msgid "This IP kept guessing passwords on your login page. It was locked out after too many failed attempts."
 msgstr ""
 
-#: includes/Helpers/Rules.php:61
+#: includes/Helpers/Rules.php:63
 msgid "Rate limit"
 msgstr ""
 
-#: includes/Helpers/Rules.php:63
+#: includes/Helpers/Rules.php:65
 msgid "This IP sent far more requests than a normal visitor, so it was slowed down to protect your site’s speed."
 msgstr ""
 
-#: includes/Helpers/Rules.php:66
+#: includes/Helpers/Rules.php:68
 msgid "Malicious request"
 msgstr ""
 
-#: includes/Helpers/Rules.php:68
+#: includes/Helpers/Rules.php:70
 msgid "An automated scanner probed your site for private files or used a known attack tool."
 msgstr ""
 
-#: includes/Helpers/Rules.php:71
+#: includes/Helpers/Rules.php:73
 msgid "Exploit attempt"
 msgstr ""
 
-#: includes/Helpers/Rules.php:73
+#: includes/Helpers/Rules.php:75
 msgid "Someone tried to trick your server into reading system files or running their code."
 msgstr ""
 
-#: includes/Helpers/Rules.php:87
+#: includes/Helpers/Rules.php:89
 msgid "Malicious requests"
 msgstr ""
 
-#: includes/Helpers/Rules.php:90
+#: includes/Helpers/Rules.php:92
 msgid "Stops scanners, known attack tools and probes for files like .env or wp-config backups."
 msgstr ""
 
-#: includes/Helpers/Rules.php:94
+#: includes/Helpers/Rules.php:96
 msgid "Exploit protection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:97
+#: includes/Helpers/Rules.php:99
 msgid "Stops path traversal, remote code execution and PHP object injection."
 msgstr ""
 
-#: includes/Helpers/Rules.php:104
+#: includes/Helpers/Rules.php:106
 msgid "Checks URLs, form fields and cookies for database commands."
 msgstr ""
 
-#: includes/Helpers/Rules.php:108
+#: includes/Helpers/Rules.php:110
 msgid "Cross-site scripting (XSS)"
 msgstr ""
 
-#: includes/Helpers/Rules.php:111
+#: includes/Helpers/Rules.php:113
 msgid "Blocks code injected into comments, forms and URLs."
 msgstr ""
 
-#: includes/Helpers/Rules.php:115
+#: includes/Helpers/Rules.php:117
 msgid "Authentication bypass"
 msgstr ""
 
-#: includes/Helpers/Rules.php:118
+#: includes/Helpers/Rules.php:120
 msgid "Rejects forged nonces, tampered password-reset keys and cookie tricks."
 msgstr ""
 
-#: includes/Helpers/Rules.php:125
+#: includes/Helpers/Rules.php:127
 msgid "Blocks role changes and option updates by users who aren’t allowed to make them."
 msgstr ""
 
-#: includes/Helpers/Rules.php:129
+#: includes/Helpers/Rules.php:131
 #: src/pages/Plugins.jsx:76
 msgid "Plugin exploit shields"
 msgstr ""
 
-#: includes/Helpers/Rules.php:135
+#: includes/Helpers/Rules.php:137
 #: src/pages/Uploads.jsx:66
 msgid "File-upload protection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:141
+#: includes/Helpers/Rules.php:143
 #: src/pages/LoginProtection.jsx:50
 msgid "Brute-force protection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:316
+#: includes/Helpers/Rules.php:318
 msgid "UNION-based SQL injection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:317
+#: includes/Helpers/Rules.php:319
 msgid "Time-based blind SQL injection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:318
+#: includes/Helpers/Rules.php:320
 msgid "Boolean-based SQL injection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:319
+#: includes/Helpers/Rules.php:321
 msgid "Stacked query or table read"
 msgstr ""
 
-#: includes/Helpers/Rules.php:320
+#: includes/Helpers/Rules.php:322
 msgid "Event-handler injection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:321
+#: includes/Helpers/Rules.php:323
 msgid "Injected code in comment"
 msgstr ""
 
-#: includes/Helpers/Rules.php:322
+#: includes/Helpers/Rules.php:324
 msgid "Script URI in parameter"
 msgstr ""
 
-#: includes/Helpers/Rules.php:325
+#: includes/Helpers/Rules.php:327
 msgid "REST request with forged nonce"
 msgstr ""
 
-#: includes/Helpers/Rules.php:326
+#: includes/Helpers/Rules.php:328
 msgid "Password-reset key tampering"
 msgstr ""
 
-#: includes/Helpers/Rules.php:327
+#: includes/Helpers/Rules.php:329
 msgid "Unauthorised option update"
 msgstr ""
 
-#: includes/Helpers/Rules.php:328
+#: includes/Helpers/Rules.php:330
 msgid "Role change by low-privilege user"
 msgstr ""
 
-#: includes/Helpers/Rules.php:329
+#: includes/Helpers/Rules.php:331
 msgid "Executable disguised as a document"
 msgstr ""
 
-#: includes/Helpers/Rules.php:330
+#: includes/Helpers/Rules.php:332
 msgid "Blocked file extension"
 msgstr ""
 
-#: includes/Helpers/Rules.php:331
+#: includes/Helpers/Rules.php:333
 msgid "Sensitive file probe"
 msgstr ""
 
-#: includes/Helpers/Rules.php:332
+#: includes/Helpers/Rules.php:334
 msgid "Known attack tool"
 msgstr ""
 
-#: includes/Helpers/Rules.php:333
+#: includes/Helpers/Rules.php:335
 msgid "Author enumeration"
 msgstr ""
 
-#: includes/Helpers/Rules.php:334
+#: includes/Helpers/Rules.php:336
 msgid "Path traversal"
 msgstr ""
 
-#: includes/Helpers/Rules.php:335
+#: includes/Helpers/Rules.php:337
 msgid "PHP object injection"
 msgstr ""
 
-#: includes/Helpers/Rules.php:336
+#: includes/Helpers/Rules.php:338
 msgid "Remote code execution"
 msgstr ""
 
-#: includes/Helpers/Rules.php:337
+#: includes/Helpers/Rules.php:339
 msgid "PHP wrapper in parameter"
 msgstr ""
 
-#: includes/Helpers/Rules.php:338
+#: includes/Helpers/Rules.php:340
 msgid "Login attempt limit exceeded"
 msgstr ""
 
-#: includes/Helpers/Rules.php:339
+#: includes/Helpers/Rules.php:341
 msgid "Login attempt with a blocked username"
 msgstr ""
 
-#: includes/Helpers/Rules.php:340
+#: includes/Helpers/Rules.php:342
 msgid "XML-RPC logins are turned off"
 msgstr ""
 
-#: includes/Helpers/Rules.php:341
+#: includes/Helpers/Rules.php:343
+msgid "Two-factor code guessing"
+msgstr ""
+
+#: includes/Helpers/Rules.php:344
 msgid "Address is on your blocklist"
 msgstr ""
 
-#: includes/Jobs/Scheduler.php:59
+#. translators: %s: name of a rate limit, e.g. "Login page".
+#: includes/Helpers/Rules.php:353
+#, php-format
+msgid "%s rate limit"
+msgstr ""
+
+#: includes/Jobs/Scheduler.php:60
 msgid "Once weekly"
 msgstr ""
 
@@ -467,13 +481,13 @@ msgid "Stored XSS in slide captions"
 msgstr ""
 
 #. translators: 1: attack type, 2: site name.
-#: includes/Modules/Alerts.php:80
+#: includes/Modules/Alerts.php:114
 #, php-format
 msgid "[%1$s] Attack blocked on %2$s"
 msgstr ""
 
-#. translators: 1: rule name, 2: IP address, 3: method and path, 4: admin URL.
-#: includes/Modules/Alerts.php:86
+#. translators: 1: rule name, 2: IP address, 3: method and path, 4: site URL, 5: traffic log URL.
+#: includes/Modules/Alerts.php:120
 #, php-format
 msgid ""
 "TekSecurity blocked a request on %4$s.\n"
@@ -486,13 +500,13 @@ msgid ""
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Modules/Alerts.php:118
+#: includes/Modules/Alerts.php:152
 #, php-format
 msgid "[Brute force] An IP was locked out on %s"
 msgstr ""
 
 #. translators: 1: IP address, 2: attempts, 3: username, 4: admin URL.
-#: includes/Modules/Alerts.php:123
+#: includes/Modules/Alerts.php:157
 #, php-format
 msgid ""
 "%1$s was locked out after %2$d failed sign-in attempts as “%3$s”.\n"
@@ -501,13 +515,13 @@ msgid ""
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Modules/Alerts.php:147
+#: includes/Modules/Alerts.php:181
 #, php-format
 msgid "[Integrity] Core files changed on %s"
 msgstr ""
 
 #. translators: 1: number of problems, 2: files compared, 3: admin URL.
-#: includes/Modules/Alerts.php:152
+#: includes/Modules/Alerts.php:186
 #, php-format
 msgid ""
 "The integrity scan found %1$d problem(s) across %2$d core files.\n"
@@ -516,7 +530,7 @@ msgid ""
 msgstr ""
 
 #. translators: 1: site name, 2: blocked count, 3: logged count, 4: unique IPs.
-#: includes/Modules/Alerts.php:186
+#: includes/Modules/Alerts.php:220
 #, php-format
 msgid ""
 "Here is what TekSecurity did on %1$s this week.\n"
@@ -527,18 +541,18 @@ msgid ""
 ""
 msgstr ""
 
-#: includes/Modules/Alerts.php:194
+#: includes/Modules/Alerts.php:228
 msgid "Top attack types:"
 msgstr ""
 
 #. translators: %s: comma separated plugin names.
-#: includes/Modules/Alerts.php:200
+#: includes/Modules/Alerts.php:234
 #, php-format
 msgid "Plugins that need attention: %s"
 msgstr ""
 
 #. translators: %d: number of locked out IPs.
-#: includes/Modules/Alerts.php:208
+#: includes/Modules/Alerts.php:242
 #, php-format
 msgid "%d IP is locked out right now."
 msgid_plural "%d IPs are locked out right now."
@@ -546,24 +560,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: admin URL.
-#: includes/Modules/Alerts.php:215
+#: includes/Modules/Alerts.php:249
 #, php-format
 msgid "Open the dashboard: %s"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Modules/Alerts.php:222
+#: includes/Modules/Alerts.php:256
 #, php-format
 msgid "Weekly security summary for %s"
 msgstr ""
 
 #. translators: %s: file extension, e.g. "php".
-#: includes/Modules/Hardening.php:234
+#: includes/Modules/Hardening.php:277
 #, php-format
 msgid "Files ending in .%s are blocked because they can run code on the server."
 msgstr ""
 
-#: includes/Modules/Hardening.php:257
+#: includes/Modules/Hardening.php:300
 msgid "This file contains code that could run on your server, so it was not saved."
 msgstr ""
 
@@ -572,31 +586,35 @@ msgid "WordPress.org did not return checksums for this version, so core files co
 msgstr ""
 
 #. translators: %s: human readable time difference, e.g. "28 minutes".
-#: includes/Modules/Login.php:77
+#: includes/Modules/Login.php:78
 #, php-format
 msgid "<strong>Too many failed attempts.</strong> This address is locked out for another %s."
 msgstr ""
 
-#: includes/Modules/Login.php:105
+#: includes/Modules/Login.php:106
 msgid "<strong>Blocked.</strong> That username is not allowed to sign in from this address."
 msgstr ""
 
-#: includes/Modules/Login.php:245
+#: includes/Modules/Login.php:244
 msgid "<strong>Sign-in failed.</strong> Check the username and password and try again."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:177
+#: includes/Modules/TwoFactor.php:201
+msgid "<strong>Too many wrong codes.</strong> Wait a few minutes and sign in again."
+msgstr ""
+
+#: includes/Modules/TwoFactor.php:212
 msgid "<strong>That code didn’t match.</strong> Codes change every 30 seconds, so try the newest one."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Modules/TwoFactor.php:461
+#: includes/Modules/TwoFactor.php:497
 #, php-format
 msgid "Your %s sign-in code"
 msgstr ""
 
 #. translators: 1: six-digit code, 2: site name.
-#: includes/Modules/TwoFactor.php:466
+#: includes/Modules/TwoFactor.php:502
 #, php-format
 msgid ""
 "Your sign-in code is %1$s.\n"
@@ -604,20 +622,20 @@ msgid ""
 "It expires in 10 minutes. If you did not try to sign in to %2$s, change your password."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:532
+#: includes/Modules/TwoFactor.php:568
 msgid "Enter the 6-digit code from your app."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:542
+#: includes/Modules/TwoFactor.php:578
 msgid "Start the setup again — the pending code has expired."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:550
+#: includes/Modules/TwoFactor.php:586
 msgid "That code didn’t match. Codes change every 30 seconds, so try the newest one."
 msgstr ""
 
 #. translators: 1: site name, 2: profile URL.
-#: includes/Modules/TwoFactor.php:871
+#: includes/Modules/TwoFactor.php:939
 #, php-format
 msgid ""
 "Your account on %1$s needs two-factor authentication.\n"
@@ -626,99 +644,99 @@ msgid ""
 msgstr ""
 
 #. translators: %s: formatted date.
-#: includes/Modules/TwoFactor.php:879
+#: includes/Modules/TwoFactor.php:947
 #, php-format
 msgid "Please finish by %s."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:886
+#: includes/Modules/TwoFactor.php:954
 msgid "Set up two-factor authentication"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:926
+#: includes/Modules/TwoFactor.php:994
 #: src/pages/TwoFactor.jsx:202
 msgid "Two-factor authentication"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:929
+#: includes/Modules/TwoFactor.php:997
 msgid "Status"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:934
+#: includes/Modules/TwoFactor.php:1002
 msgid "Not required for this account."
 msgstr ""
 
 #. translators: %s: method name.
-#: includes/Modules/TwoFactor.php:938
+#: includes/Modules/TwoFactor.php:1006
 #, php-format
 msgid "Active using %s."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:939
+#: includes/Modules/TwoFactor.php:1007
 msgid "an authenticator app"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:939
+#: includes/Modules/TwoFactor.php:1007
 msgid "email codes"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:942
+#: includes/Modules/TwoFactor.php:1010
 msgid "Required, but not set up yet."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:948
+#: includes/Modules/TwoFactor.php:1016
 msgid "Manage in TekSecurity"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:62
+#: includes/Modules/TwoFactorScreen.php:68
 msgid "Two-factor sign-in"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:110
+#: includes/Modules/TwoFactorScreen.php:123
 msgid "Set up two-factor sign-in"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:134
+#: includes/Modules/TwoFactorScreen.php:147
 msgid "We emailed a 6-digit code to the address on your account. It expires in 10 minutes."
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:135
+#: includes/Modules/TwoFactorScreen.php:148
 msgid "Open your authenticator app and enter the 6-digit code it shows."
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:138
+#: includes/Modules/TwoFactorScreen.php:151
 msgid "6-digit code"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:143
+#: includes/Modules/TwoFactorScreen.php:156
 msgid "Lost your phone? One of your backup codes works here too."
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:151
+#: includes/Modules/TwoFactorScreen.php:164
 msgid "Send a new code"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:167
+#: includes/Modules/TwoFactorScreen.php:180
 msgid "Two-factor sign-in is now required for your account. Scan this with your authenticator app, then enter the code it shows."
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:173
+#: includes/Modules/TwoFactorScreen.php:186
 #: src/components/TwoFactorModal.jsx:69
 msgid "Two-factor QR code"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:178
+#: includes/Modules/TwoFactorScreen.php:191
 #: src/components/TwoFactorModal.jsx:212
 msgid "Can’t scan it? Enter this key in the app instead."
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:182
+#: includes/Modules/TwoFactorScreen.php:195
 #: src/components/TwoFactorModal.jsx:225
 msgid "6-digit code from your app"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Modules/TwoFactorScreen.php:220
+#: includes/Modules/TwoFactorScreen.php:233
 #, php-format
 msgid "Don’t ask on this device for %d day"
 msgid_plural "Don’t ask on this device for %d days"
@@ -726,32 +744,32 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of attempts left.
-#: includes/Modules/TwoFactorScreen.php:262
+#: includes/Modules/TwoFactorScreen.php:275
 #, php-format
 msgid "That code didn’t match. %d attempt left."
 msgid_plural "That code didn’t match. %d attempts left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Modules/TwoFactorScreen.php:332
+#: includes/Modules/TwoFactorScreen.php:345
 #: src/components/TwoFactorModal.jsx:106
 msgid "Save your backup codes"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:337
+#: includes/Modules/TwoFactorScreen.php:350
 msgid "Two-factor sign-in is on. Keep these codes somewhere safe — each one signs you in once if you lose your phone. They are not shown again."
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:352
+#: includes/Modules/TwoFactorScreen.php:365
 msgid "I’ve saved them — continue"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:424
+#: includes/Modules/TwoFactorScreen.php:484
 #: src/components/Wizard.jsx:349
 msgid "Continue"
 msgstr ""
 
-#: includes/Modules/TwoFactorScreen.php:430
+#: includes/Modules/TwoFactorScreen.php:490
 msgid "← Start again"
 msgstr ""
 
@@ -1195,6 +1213,10 @@ msgstr ""
 
 #: src/components/Wizard.jsx:360
 msgid "Skip setup and use recommended settings"
+msgstr ""
+
+#: src/lib/api.js:55
+msgid "Something went wrong. Please try again."
 msgstr ""
 
 #. translators: %s: clock time, e.g. "14:28".

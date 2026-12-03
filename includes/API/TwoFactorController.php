@@ -50,7 +50,7 @@ class TwoFactorController extends Controller {
 				array(
 					'methods'             => 'GET',
 					'callback'            => array( $this, 'get_roles' ),
-					'permission_callback' => array( $this, 'permission' ),
+					'permission_callback' => array( $this, 'list_permission' ),
 				),
 			)
 		);
@@ -62,7 +62,7 @@ class TwoFactorController extends Controller {
 				array(
 					'methods'             => 'GET',
 					'callback'            => array( $this, 'get_available_users' ),
-					'permission_callback' => array( $this, 'permission' ),
+					'permission_callback' => array( $this, 'list_permission' ),
 				),
 			)
 		);
@@ -74,7 +74,7 @@ class TwoFactorController extends Controller {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'add_users' ),
-					'permission_callback' => array( $this, 'permission' ),
+					'permission_callback' => array( $this, 'edit_users_permission' ),
 					'args'                => array(
 						'userIds' => array(
 							'type'     => 'array',
@@ -93,7 +93,7 @@ class TwoFactorController extends Controller {
 				array(
 					'methods'             => 'DELETE',
 					'callback'            => array( $this, 'remove_user' ),
-					'permission_callback' => array( $this, 'permission' ),
+					'permission_callback' => array( $this, 'edit_users_permission' ),
 				),
 			)
 		);
@@ -105,7 +105,7 @@ class TwoFactorController extends Controller {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'remind' ),
-					'permission_callback' => array( $this, 'permission' ),
+					'permission_callback' => array( $this, 'edit_users_permission' ),
 				),
 			)
 		);
@@ -117,7 +117,7 @@ class TwoFactorController extends Controller {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'reset' ),
-					'permission_callback' => array( $this, 'permission' ),
+					'permission_callback' => array( $this, 'edit_users_permission' ),
 				),
 			)
 		);
@@ -166,6 +166,40 @@ class TwoFactorController extends Controller {
 	}
 
 	/**
+	 * Reading user names and email addresses also needs the right to list users.
+	 *
+	 * @return bool
+	 */
+	public function list_permission() {
+		return $this->permission() && current_user_can( 'list_users' );
+	}
+
+	/**
+	 * Changing another account's two-factor state needs the right to edit it.
+	 *
+	 * Without this, an administrator of one site in a network could reset the
+	 * second factor of a super admin who is also a member of that site.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return bool
+	 */
+	public function edit_users_permission( $request ) {
+		if ( ! $this->permission() ) {
+			return false;
+		}
+
+		$ids = null === $request->get_param( 'id' ) ? (array) $request->get_param( 'userIds' ) : array( $request->get_param( 'id' ) );
+
+		foreach ( array_map( 'absint', $ids ) as $id ) {
+			if ( ! current_user_can( 'edit_user', $id ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Settings, methods and the user list.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -174,7 +208,7 @@ class TwoFactorController extends Controller {
 	public function get_item( $request ) {
 		unset( $request );
 
-		$users   = TwoFactor::required_users();
+		$users   = current_user_can( 'list_users' ) ? TwoFactor::required_users() : array();
 		$missing = count(
 			array_filter(
 				$users,
@@ -271,7 +305,14 @@ class TwoFactorController extends Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_available_users( $request ) {
-		return new WP_REST_Response( TwoFactor::available_users( sanitize_key( $request->get_param( 'role' ) ) ) );
+		$users = array_filter(
+			TwoFactor::available_users( sanitize_key( $request->get_param( 'role' ) ) ),
+			static function ( $user ) {
+				return current_user_can( 'edit_user', $user['id'] );
+			}
+		);
+
+		return new WP_REST_Response( array_values( $users ) );
 	}
 
 	/**
