@@ -1,5 +1,5 @@
 === TekSecurity – Firewall, Login Security, Two-Factor Authentication & Malware Scan ===
-Contributors: tekzen, tarikulalways
+Contributors: tekzen
 Tags: security, firewall, two-factor-authentication, login-security, malware
 Requires at least: 6.4
 Tested up to: 7.2
