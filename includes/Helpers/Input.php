@@ -10,7 +10,7 @@ namespace TekSecurity\Helpers;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Bounded access to the request data the firewall has to inspect byte for byte.
+ * Access to the request data the firewall has to inspect byte for byte.
  *
  * A firewall is the one kind of plugin that cannot sanitise its input before
  * looking at it. Its signatures hunt for exactly the characters a sanitiser
@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * So the raw, unsanitised read is contained here instead of being spread across
  * the modules,
- * and it is bounded rather than trusted. Every value this class hands out has
- * been unslashed, had NUL bytes removed and been cut to `MAX_LENGTH`, and it is
+ * and it is not trusted. Every value this class hands out has been unslashed and
+ * had NUL bytes removed, and it is
  * only ever used as the subject of `preg_match()`.
  *
  * Nothing here is trusted on the way out again. Both exits sanitise:
@@ -48,7 +48,7 @@ defined( 'ABSPATH' ) || exit;
  * mean the firewall inspected nothing and blocked nothing.
  *
  * It is safe to read without one because reading is all that happens. Every
- * method here returns a bounded string, and that string is only ever used as
+ * method here returns a plain string, and that string is only ever used as
  * the subject of `preg_match()`. No value read here is stored as a setting,
  * written to the database as data, echoed to a page, used in a redirect, or
  * allowed to decide what the plugin does on anyone's behalf; the only decision
@@ -72,22 +72,18 @@ defined( 'ABSPATH' ) || exit;
 class Input {
 
 	/**
-	 * Longest value the firewall will inspect, in bytes.
-	 *
-	 * Long enough for a real attack payload, short enough that a multi-megabyte
-	 * POST body cannot be used to make the regular expressions expensive.
+	 * Deepest nesting the flattener will follow in an array parameter. This is
+	 * PHP's own default for `max_input_nesting_level`, so nothing PHP accepts
+	 * from a form or query string is left unread.
 	 */
-	const MAX_LENGTH = 2000;
+	const MAX_DEPTH = 64;
 
 	/**
-	 * Deepest nesting the flattener will follow in an array parameter.
-	 */
-	const MAX_DEPTH = 4;
-
-	/**
-	 * Bound a single request value so it is safe to match against.
+	 * Prepare a single request value for matching.
 	 *
-	 * Unslashes, drops NUL bytes and cuts the value to `MAX_LENGTH`. Control
+	 * Unslashes and drops NUL bytes. The value is deliberately not shortened:
+	 * matching only its start would let padding push an attack out of sight.
+	 * PHP's `post_max_size` already limits how large it can be. Control
 	 * characters are deliberately kept: several signatures look for them, and
 	 * they are removed again by `Logger::evidence()` before anything is stored.
 	 *
@@ -101,16 +97,16 @@ class Input {
 
 		$value = str_replace( "\0", '', (string) wp_unslash( $value ) );
 
-		return substr( $value, 0, self::MAX_LENGTH );
+		return $value;
 	}
 
 	/**
-	 * The request URI, bounded for inspection.
+	 * The request URI, as sent.
 	 *
 	 * @return string
 	 */
 	public static function uri() {
-		// Bounded by self::inspectable(); see this class's documentation for why
+		// Prepared by self::inspectable(); see this class's documentation for why
 		// the value cannot be sanitised before the signatures have seen it.
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 		return isset( $_SERVER['REQUEST_URI'] ) ? self::inspectable( $_SERVER['REQUEST_URI'] ) : '/';
@@ -155,20 +151,20 @@ class Input {
 	}
 
 	/**
-	 * Query parameters, flattened to `label => bounded value`.
+	 * Query parameters, flattened to `label => value`.
 	 *
 	 * @return array
 	 */
 	public static function query() {
 		// No nonce: this is the firewall inspecting an incoming request, not a
-		// form submission. The values are bounded and only ever matched against
+		// form submission. The values are only ever matched against
 		// a signature. See this class's documentation.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return self::flatten_all( (array) $_GET, 'query' );
 	}
 
 	/**
-	 * Body parameters, flattened to `label => bounded value`.
+	 * Body parameters, flattened to `label => value`.
 	 *
 	 * @return array
 	 */
@@ -180,7 +176,7 @@ class Input {
 	}
 
 	/**
-	 * Cookies, flattened to `label => bounded value`.
+	 * Cookies, flattened to `label => value`.
 	 *
 	 * WordPress's own auth and settings cookies are skipped: they are set by
 	 * core, a logged-in visitor sends them on every request, and their hashed
@@ -234,7 +230,7 @@ class Input {
 	}
 
 	/**
-	 * One query parameter, bounded, or null when it was not sent.
+	 * One query parameter, or null when it was not sent.
 	 *
 	 * @param string $key Parameter name.
 	 * @return string|null
@@ -246,13 +242,13 @@ class Input {
 			return null;
 		}
 
-		// Bounded by self::inspectable(); see this class's documentation.
+		// Prepared by self::inspectable(); see this class's documentation.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 		return self::inspectable( $_GET[ $key ] );
 	}
 
 	/**
-	 * One query or body parameter, bounded, or null when it was not sent.
+	 * One query or body parameter, or null when it was not sent.
 	 *
 	 * An array value is JSON encoded so a single pattern can be run over it.
 	 *
@@ -272,17 +268,16 @@ class Input {
 		// phpcs:enable
 
 		if ( ! is_scalar( $value ) ) {
-			// Bounded below, after encoding, so a deep array cannot grow the subject.
 			$value = (string) wp_json_encode( map_deep( wp_unslash( $value ), 'strval' ) );
 
-			return substr( str_replace( "\0", '', $value ), 0, self::MAX_LENGTH );
+			return str_replace( "\0", '', $value );
 		}
 
 		return self::inspectable( $value );
 	}
 
 	/**
-	 * Flatten one superglobal into `"key (scope)" => bounded value`.
+	 * Flatten one superglobal into `"key (scope)" => value`.
 	 *
 	 * @param array  $source Request array.
 	 * @param string $scope  Label suffix: query|body.
@@ -299,7 +294,7 @@ class Input {
 	}
 
 	/**
-	 * Flatten nested request data into label => bounded string pairs.
+	 * Flatten nested request data into label => string pairs.
 	 *
 	 * @param array  $out   Accumulator, by reference.
 	 * @param string $label Label for this value.

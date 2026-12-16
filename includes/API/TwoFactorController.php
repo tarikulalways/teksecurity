@@ -188,7 +188,13 @@ class TwoFactorController extends Controller {
 			return false;
 		}
 
-		$ids = null === $request->get_param( 'id' ) ? (array) $request->get_param( 'userIds' ) : array( $request->get_param( 'id' ) );
+		// Every id the request names is checked. Looking at only one of the two
+		// parameters would let a request pass on `id` and act on `userIds`.
+		$ids = (array) $request->get_param( 'userIds' );
+
+		if ( null !== $request->get_param( 'id' ) ) {
+			$ids[] = $request->get_param( 'id' );
+		}
 
 		foreach ( array_map( 'absint', $ids ) as $id ) {
 			if ( ! current_user_can( 'edit_user', $id ) ) {
@@ -264,9 +270,16 @@ class TwoFactorController extends Controller {
 			$settings['twofactor']['methods'] = $next;
 		}
 
-		foreach ( array( 'grace', 'remember' ) as $key ) {
-			if ( null !== $request->get_param( $key ) ) {
-				$settings['twofactor'][ $key ] = (string) absint( $request->get_param( $key ) );
+		$choices = array(
+			'grace'    => array( '0', '3', '7', '14' ),
+			'remember' => array( '0', '7', '30' ),
+		);
+
+		foreach ( $choices as $key => $allowed ) {
+			$value = $this->choice( $request->get_param( $key ), $allowed );
+
+			if ( null !== $value ) {
+				$settings['twofactor'][ $key ] = $value;
 			}
 		}
 
@@ -404,12 +417,17 @@ class TwoFactorController extends Controller {
 	 * Start enrolment for the signed-in user.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function begin_setup( $request ) {
 		unset( $request );
 
 		$user_id = get_current_user_id();
+
+		if ( TwoFactor::is_configured( $user_id ) ) {
+			return $this->already_configured();
+		}
+
 		$methods = (array) Options::get( 'twofactor.methods', array() );
 
 		if ( empty( $methods['app'] ) ) {
@@ -443,6 +461,10 @@ class TwoFactorController extends Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function verify_setup( $request ) {
+		if ( TwoFactor::is_configured( get_current_user_id() ) ) {
+			return $this->already_configured();
+		}
+
 		$result = TwoFactor::confirm_setup( get_current_user_id(), (string) $request->get_param( 'code' ) );
 
 		if ( is_wp_error( $result ) ) {
@@ -456,12 +478,31 @@ class TwoFactorController extends Controller {
 	 * Issue ten fresh backup codes for the signed-in user.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function backup_codes( $request ) {
 		unset( $request );
 
+		// Codes are issued as the last step of enrolment only. A session that
+		// is merely signed in must not be able to mint itself a new set later.
+		if ( ! TwoFactor::just_enrolled( get_current_user_id() ) ) {
+			return $this->already_configured();
+		}
+
 		return new WP_REST_Response( array( 'codes' => TwoFactor::generate_backup_codes( get_current_user_id() ) ) );
+	}
+
+	/**
+	 * The error for changing a second factor that is already in place.
+	 *
+	 * @return WP_Error
+	 */
+	protected function already_configured() {
+		return new WP_Error(
+			'teksecurity_2fa_already_set_up',
+			__( 'Two-factor is already set up for this account. Reset it before setting it up again.', 'teksecurity' ),
+			array( 'status' => 409 )
+		);
 	}
 
 	/**

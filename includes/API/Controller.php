@@ -46,6 +46,17 @@ abstract class Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * A submitted choice, only when it is one the setting offers.
+	 *
+	 * @param mixed $value   Raw request value.
+	 * @param array $allowed Accepted values, as strings.
+	 * @return string|null
+	 */
+	protected function choice( $value, array $allowed ) {
+		return is_scalar( $value ) && in_array( (string) $value, $allowed, true ) ? (string) $value : null;
+	}
+
+	/**
 	 * Read a boolean request parameter.
 	 *
 	 * @param \WP_REST_Request $request Request.

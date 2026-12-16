@@ -9,7 +9,6 @@ import { api } from '../lib/api';
 import { timeAgo } from '../lib/format';
 import {
 	Card,
-	EmptyState,
 	Loading,
 	Segmented,
 	SelectField,
@@ -71,20 +70,11 @@ function sections() {
 				'teksecurity'
 			),
 		},
-		{
-			key: 'shortcodes',
-			icon: 'code',
-			label: __( 'Shortcodes', 'teksecurity' ),
-			desc: __(
-				'Drop TekSecurity screens into your own pages.',
-				'teksecurity'
-			),
-		},
 	];
 }
 
 /**
- * Alerts, data retention, scans and shortcodes.
+ * Alerts, data retention and scans.
  *
  * @param {Object}   props            Component props.
  * @param {boolean}  props.isAdv      Whether advanced view is on.
@@ -448,17 +438,6 @@ export default function Settings( { isAdv, toast, openWizard } ) {
 					</button>
 				</SettingRow>
 			</Card>
-		),
-
-		shortcodes: (
-			<EmptyState
-				icon="code"
-				title={ __( 'No shortcodes yet', 'teksecurity' ) }
-				desc={ __(
-					'TekSecurity does not add any shortcodes at the moment. When the two-factor sign-in screen can be placed on your own page, its shortcode will be listed here to copy.',
-					'teksecurity'
-				) }
-			/>
 		),
 	};
 

@@ -2,7 +2,7 @@
 Contributors: tekzen, tarikulalways
 Tags: security, firewall, two-factor-authentication, login-security, malware
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 1.1.0
 License: GPLv2 or later
@@ -56,8 +56,7 @@ matched it, and why it was dangerous.
 
 * **It blocks attacks before WordPress loads.** The firewall runs at
   `plugins_loaded`, so a SQL injection or remote code execution attempt is
-  rejected with a 403 before your theme, your plugins or your database are ever
-  touched.
+  rejected with a 403 before your theme loads or WordPress handles the request.
 * **Two views, one plugin.** *Simple* view uses plain language and safe
   defaults, for site owners. *Advanced* view adds rule IDs, matched payloads,
   per-rule block-or-log modes, custom rate limits and per-path rule exclusions,
@@ -243,16 +242,19 @@ one.
 = Built for developers =
 
 * A REST API under `teksecurity/v1`, guarded by `manage_options`.
-* **11 filters:** `teksecurity_skip_firewall`,
-  `teksecurity_firewall_candidates`, `teksecurity_ip_country`,
-  `teksecurity_early_text`, `teksecurity_critical_types`,
-  `teksecurity_alert_mail`, `teksecurity_virtual_patches`,
-  `teksecurity_vulnerability_feed_url`, `teksecurity_bundled_advisories`,
-  `teksecurity_integrity_ignored`, `teksecurity_integrity_is_core`.
-* **8 actions:** `teksecurity_loaded`, `teksecurity_event_logged`,
+* **14 filters:** `teksecurity_skip_firewall`,
+  `teksecurity_firewall_candidates`, `teksecurity_trusted_author`,
+  `teksecurity_trusted_proxy_hops`, `teksecurity_2fa_skip`,
+  `teksecurity_ip_country`, `teksecurity_early_text`,
+  `teksecurity_critical_types`, `teksecurity_alert_mail`,
+  `teksecurity_virtual_patches`, `teksecurity_vulnerability_feed_url`,
+  `teksecurity_bundled_advisories`, `teksecurity_integrity_ignored`,
+  `teksecurity_integrity_is_core`.
+* **9 actions:** `teksecurity_loaded`, `teksecurity_event_logged`,
   `teksecurity_request_blocked`, `teksecurity_ip_locked_out`,
   `teksecurity_integrity_scanned`, `teksecurity_2fa_enabled`,
-  `teksecurity_2fa_reset`, `teksecurity_backup_code_used`.
+  `teksecurity_2fa_reset`, `teksecurity_backup_code_used`,
+  `teksecurity_2fa_attempts_exhausted`.
 * A PSR-4 style autoloader, no Composer dependency, and no vendor directory.
 * A React admin built with `@wordpress/scripts`, fully translatable, with a
   `.pot` file covering every string.
@@ -326,10 +328,12 @@ Two things are worth doing on day one:
 
 = Will TekSecurity slow down my site? =
 
-No. The firewall runs on the request itself, before WordPress finishes loading,
-and does pattern matching in memory — there is no HTTP call and no database read
-on a clean request. The scans that do real work (core integrity, vulnerability
-matching, log pruning) run on WP-Cron in the background, never on a page load.
+It is built to stay light. The firewall runs on the request itself, at
+`plugins_loaded`, and does its pattern matching in memory with no HTTP call. A
+clean request costs a few small database reads for settings, IP lists,
+exclusions and shields. The scans that do real work (core integrity,
+vulnerability matching, log pruning) run on WP-Cron in the background, never on
+a page load.
 
 = Will it lock me out of my own site? =
 
@@ -434,6 +438,33 @@ The full source code: https://github.com/tarikulalways/teksecurity
 
 == Changelog ==
 
+= 1.1.0 =
+
+**Security**
+
+* Two-factor: an account password sent over XML-RPC or REST no longer skips the
+  second step. Application passwords keep working.
+* Two-factor: managing another account requires permission to edit that
+  account, and listing accounts requires permission to list users.
+* Two-factor: the set-up screen is only reachable by an account that has to
+  enrol, and an existing second factor cannot be replaced without a reset.
+* Two-factor: trusted-device tokens are stored hashed, and wrong codes are
+  capped per account.
+* Firewall: the whole of every value is inspected, including deeply nested
+  parameters.
+* Visitor IP: `X-Forwarded-For` is read from the trusted proxy's end. With more
+  than one proxy, set the `teksecurity_trusted_proxy_hops` filter.
+* Traffic log: passwords, keys and tokens are hidden, in addresses too.
+* IPv6 entries in the IP lists match however the address is written.
+
+**Fixes**
+
+* Core file integrity checks are off until you turn them on.
+* Rate-limit and failed-login windows no longer slide forward on every retry.
+* Uninstalling also removes the plugin's transients.
+* No early translation-loading notice when a request is blocked.
+* More of the interface is translatable.
+
 = 1.0.0 — 12 October 2026 =
 
 First public release.
@@ -536,5 +567,10 @@ First public release.
 **Developer**
 
 * REST API under `teksecurity/v1`, guarded by `manage_options`.
-* 11 filters and 8 actions for extending every module.
+* Filters and actions for extending every module.
 * Clean uninstall of all tables, options, user meta and scheduled jobs.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Security release for two-factor sign-in and the firewall. Custom REST or XML-RPC logins that use an account password must switch to application passwords.

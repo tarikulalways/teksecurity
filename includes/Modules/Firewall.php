@@ -185,13 +185,14 @@ class Firewall {
 							continue;
 						}
 
-						if ( preg_match( $rule['pattern'], $value ) ) {
+						if ( preg_match( $rule['pattern'], $value, $found, PREG_OFFSET_CAPTURE ) ) {
 							return array(
 								'type'       => $module,
 								'rule_id'    => $rule['id'],
 								'rule_name'  => $rule['name'],
 								'matched_in' => $where,
-								'payload'    => substr( $value, 0, 500 ),
+								// Keep the part that matched, wherever it sits.
+								'payload'    => substr( $value, max( 0, $found[0][1] - 100 ), 500 ),
 							);
 						}
 					}

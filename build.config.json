@@ -1,0 +1,16 @@
+{
+  "slug": "teksecurity",
+  "textdomain": "teksecurity",
+  "mainFile": "teksecurity.php",
+  "languages": "languages",
+  "zipName": "{slug}.{version}.zip",
+  "outputDir": "../",
+
+  "steps": { "js": true, "composer": false, "strauss": false, "pot": true, "zip": true },
+
+  "js": { "install": "auto", "buildScript": "build" },
+
+  "autoDownloadTools": true,
+  "pot": { "exclude": [ "node_modules", "vendor", "build", "build-tools", "dist", ".git", "tests", "languages" ] },
+  "toolVersions": { "wpCli": "2.12.0" }
+}

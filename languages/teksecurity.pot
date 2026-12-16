@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T12:58:57+00:00\n"
+"POT-Creation-Date: 2026-12-16T06:01:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: teksecurity\n"
@@ -51,25 +51,25 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: includes/API/PluginsController.php:177
+#: includes/API/PluginsController.php:178
 msgid "That plugin is not installed on this site."
 msgstr ""
 
-#: includes/API/PluginsController.php:206
+#: includes/API/PluginsController.php:207
 msgid "The update could not be installed. Try updating from the Plugins screen."
 msgstr ""
 
 #: includes/API/SettingsController.php:166
-#: src/pages/Settings.jsx:245
+#: src/pages/Settings.jsx:235
 msgid "Enter a valid email address, or choose Nothing below."
 msgstr ""
 
-#: includes/API/SettingsController.php:233
+#: includes/API/SettingsController.php:236
 #: src/components/Wizard.jsx:286
 msgid "Enter a valid email address, or choose Nothing."
 msgstr ""
 
-#: includes/API/SettingsController.php:267
+#: includes/API/SettingsController.php:270
 msgid "Turn on core file integrity checks first."
 msgstr ""
 
@@ -77,15 +77,19 @@ msgstr ""
 msgid "That request is no longer in the log."
 msgstr ""
 
-#: includes/API/TwoFactorController.php:259
+#: includes/API/TwoFactorController.php:265
 msgid "Keep at least one sign-in method on."
 msgstr ""
 
-#: includes/API/TwoFactorController.php:377
+#: includes/API/TwoFactorController.php:390
 msgid "The reminder could not be sent. Check that this site can send email."
 msgstr ""
 
-#: includes/API/TwoFactorController.php:475
+#: includes/API/TwoFactorController.php:503
+msgid "Two-factor is already set up for this account. Reset it before setting it up again."
+msgstr ""
+
+#: includes/API/TwoFactorController.php:516
 msgid "That user does not belong to this site."
 msgstr ""
 
@@ -460,6 +464,44 @@ msgstr ""
 msgid "%s rate limit"
 msgstr ""
 
+#: includes/Helpers/Rules.php:372
+msgid "[hidden: sensitive field]"
+msgstr ""
+
+#: includes/Helpers/Rules.php:376
+msgid "XML-RPC authentication request"
+msgstr ""
+
+#: includes/Helpers/Rules.php:381
+msgid "This path is blocked completely"
+msgstr ""
+
+#: includes/Helpers/Rules.php:385
+msgid "Blocked for 10 minutes after going over the limit"
+msgstr ""
+
+#. translators: 1: requests seen, 2: the limit.
+#: includes/Helpers/Rules.php:390
+#, php-format
+msgid "%1$d requests in 60 s (limit %2$d)"
+msgstr ""
+
+#. translators: 1: username, 2: failed attempts, 3: minutes.
+#: includes/Helpers/Rules.php:396
+#, php-format
+msgid "log=%1$s · %2$d failed attempts in %3$d min"
+msgstr ""
+
+#. translators: 1: number of wrong codes, 2: username.
+#: includes/Helpers/Rules.php:401
+#, php-format
+msgid "%1$d wrong codes for %2$s"
+msgstr ""
+
+#: includes/Helpers/Rules.php:407
+msgid "contains PHP code"
+msgstr ""
+
 #: includes/Jobs/Scheduler.php:60
 msgid "Once weekly"
 msgstr ""
@@ -599,22 +641,26 @@ msgstr ""
 msgid "<strong>Sign-in failed.</strong> Check the username and password and try again."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:201
+#: includes/Modules/TwoFactor.php:213
 msgid "<strong>Too many wrong codes.</strong> Wait a few minutes and sign in again."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:212
+#: includes/Modules/TwoFactor.php:224
 msgid "<strong>That code didn’t match.</strong> Codes change every 30 seconds, so try the newest one."
 msgstr ""
 
+#: includes/Modules/TwoFactor.php:233
+msgid "<strong>Two-factor sign-in required.</strong> Use an application password for this connection."
+msgstr ""
+
 #. translators: %s: site name.
-#: includes/Modules/TwoFactor.php:497
+#: includes/Modules/TwoFactor.php:526
 #, php-format
 msgid "Your %s sign-in code"
 msgstr ""
 
 #. translators: 1: six-digit code, 2: site name.
-#: includes/Modules/TwoFactor.php:502
+#: includes/Modules/TwoFactor.php:531
 #, php-format
 msgid ""
 "Your sign-in code is %1$s.\n"
@@ -622,20 +668,20 @@ msgid ""
 "It expires in 10 minutes. If you did not try to sign in to %2$s, change your password."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:568
+#: includes/Modules/TwoFactor.php:597
 msgid "Enter the 6-digit code from your app."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:578
+#: includes/Modules/TwoFactor.php:607
 msgid "Start the setup again — the pending code has expired."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:586
+#: includes/Modules/TwoFactor.php:615
 msgid "That code didn’t match. Codes change every 30 seconds, so try the newest one."
 msgstr ""
 
 #. translators: 1: site name, 2: profile URL.
-#: includes/Modules/TwoFactor.php:939
+#: includes/Modules/TwoFactor.php:968
 #, php-format
 msgid ""
 "Your account on %1$s needs two-factor authentication.\n"
@@ -644,47 +690,47 @@ msgid ""
 msgstr ""
 
 #. translators: %s: formatted date.
-#: includes/Modules/TwoFactor.php:947
+#: includes/Modules/TwoFactor.php:976
 #, php-format
 msgid "Please finish by %s."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:954
+#: includes/Modules/TwoFactor.php:983
 msgid "Set up two-factor authentication"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:994
+#: includes/Modules/TwoFactor.php:1023
 #: src/pages/TwoFactor.jsx:202
 msgid "Two-factor authentication"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:997
+#: includes/Modules/TwoFactor.php:1026
 msgid "Status"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:1002
+#: includes/Modules/TwoFactor.php:1031
 msgid "Not required for this account."
 msgstr ""
 
 #. translators: %s: method name.
-#: includes/Modules/TwoFactor.php:1006
+#: includes/Modules/TwoFactor.php:1035
 #, php-format
 msgid "Active using %s."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:1007
+#: includes/Modules/TwoFactor.php:1036
 msgid "an authenticator app"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:1007
+#: includes/Modules/TwoFactor.php:1036
 msgid "email codes"
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:1010
+#: includes/Modules/TwoFactor.php:1039
 msgid "Required, but not set up yet."
 msgstr ""
 
-#: includes/Modules/TwoFactor.php:1016
+#: includes/Modules/TwoFactor.php:1045
 msgid "Manage in TekSecurity"
 msgstr ""
 
@@ -771,6 +817,22 @@ msgstr ""
 
 #: includes/Modules/TwoFactorScreen.php:490
 msgid "← Start again"
+msgstr ""
+
+#: includes/Modules/Vulnerability.php:211
+msgid "Critical"
+msgstr ""
+
+#: includes/Modules/Vulnerability.php:212
+msgid "High"
+msgstr ""
+
+#: includes/Modules/Vulnerability.php:213
+msgid "Medium"
+msgstr ""
+
+#: includes/Modules/Vulnerability.php:214
+msgid "Low"
 msgstr ""
 
 #: src/app.jsx:28
@@ -1156,20 +1218,20 @@ msgid "Learning for 7 days"
 msgstr ""
 
 #: src/components/Wizard.jsx:215
-#: src/pages/Settings.jsx:49
-#: src/pages/Settings.jsx:231
+#: src/pages/Settings.jsx:48
+#: src/pages/Settings.jsx:221
 msgid "Alerts"
 msgstr ""
 
 #: src/components/Wizard.jsx:220
 #: src/components/Wizard.jsx:304
-#: src/pages/Settings.jsx:261
+#: src/pages/Settings.jsx:251
 msgid "Critical attacks"
 msgstr ""
 
 #: src/components/Wizard.jsx:221
 #: src/components/Wizard.jsx:308
-#: src/pages/Settings.jsx:263
+#: src/pages/Settings.jsx:253
 msgid "Every block"
 msgstr ""
 
@@ -1180,7 +1242,7 @@ msgid "Step %d of 4"
 msgstr ""
 
 #: src/components/Wizard.jsx:276
-#: src/pages/Settings.jsx:236
+#: src/pages/Settings.jsx:226
 msgid "Alert email"
 msgstr ""
 
@@ -1189,17 +1251,17 @@ msgid "Usually the site administrator’s address."
 msgstr ""
 
 #: src/components/Wizard.jsx:296
-#: src/pages/Settings.jsx:254
+#: src/pages/Settings.jsx:244
 msgid "Send an email for"
 msgstr ""
 
 #: src/components/Wizard.jsx:299
-#: src/pages/Settings.jsx:256
+#: src/pages/Settings.jsx:246
 msgid "Alert level"
 msgstr ""
 
 #: src/components/Wizard.jsx:310
-#: src/pages/Settings.jsx:264
+#: src/pages/Settings.jsx:254
 msgid "Nothing"
 msgstr ""
 
@@ -1918,211 +1980,195 @@ msgstr ""
 msgid "Skip limits for administrators"
 msgstr ""
 
-#: src/pages/Settings.jsx:29
+#: src/pages/Settings.jsx:28
 msgid "Changed"
 msgstr ""
 
-#: src/pages/Settings.jsx:30
+#: src/pages/Settings.jsx:29
 msgid "Missing"
 msgstr ""
 
-#: src/pages/Settings.jsx:31
+#: src/pages/Settings.jsx:30
 msgid "Not part of WordPress"
 msgstr ""
 
-#: src/pages/Settings.jsx:50
+#: src/pages/Settings.jsx:49
 msgid "Who hears about an attack, and how often."
 msgstr ""
 
-#: src/pages/Settings.jsx:59
-#: src/pages/Settings.jsx:287
+#: src/pages/Settings.jsx:58
+#: src/pages/Settings.jsx:277
 msgid "Data"
 msgstr ""
 
-#: src/pages/Settings.jsx:60
+#: src/pages/Settings.jsx:59
 msgid "How long the log is kept and how visitor IPs are read."
 msgstr ""
 
-#: src/pages/Settings.jsx:68
-#: src/pages/Settings.jsx:338
+#: src/pages/Settings.jsx:67
+#: src/pages/Settings.jsx:328
 msgid "Scans"
 msgstr ""
 
-#: src/pages/Settings.jsx:69
+#: src/pages/Settings.jsx:68
 msgid "Core file integrity and plugin vulnerability checks."
 msgstr ""
 
-#: src/pages/Settings.jsx:77
-msgid "Shortcodes"
-msgstr ""
-
-#: src/pages/Settings.jsx:78
-msgid "Drop TekSecurity screens into your own pages."
-msgstr ""
-
-#: src/pages/Settings.jsx:157
+#: src/pages/Settings.jsx:147
 msgid "Settings saved"
 msgstr ""
 
-#: src/pages/Settings.jsx:192
+#: src/pages/Settings.jsx:182
 msgid "Core file integrity checks turned on"
 msgstr ""
 
-#: src/pages/Settings.jsx:193
+#: src/pages/Settings.jsx:183
 msgid "Core file integrity checks turned off"
 msgstr ""
 
-#: src/pages/Settings.jsx:203
+#: src/pages/Settings.jsx:193
 msgid "Off. When on, TekSecurity sends your WordPress version and language to WordPress.org once a day to fetch the official checksums for your core files. Nothing else about your site is sent."
 msgstr ""
 
 #. translators: 1: relative time, 2: files compared, 3: problems found, already pluralised.
-#: src/pages/Settings.jsx:210
+#: src/pages/Settings.jsx:200
 #, js-format
 msgid "Last run %1$s · %2$d files compared · %3$s"
 msgstr ""
 
 #. translators: %d: number of problems found.
-#: src/pages/Settings.jsx:218
+#: src/pages/Settings.jsx:208
 #, js-format
 msgid "%d problem"
 msgid_plural "%d problems"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/pages/Settings.jsx:227
+#: src/pages/Settings.jsx:217
 msgid "Has not run yet."
 msgstr ""
 
-#: src/pages/Settings.jsx:239
+#: src/pages/Settings.jsx:229
 msgid "Alerts are sent from this site’s address."
 msgstr ""
 
-#: src/pages/Settings.jsx:271
-#: src/pages/Settings.jsx:278
+#: src/pages/Settings.jsx:261
+#: src/pages/Settings.jsx:268
 msgid "Weekly summary"
 msgstr ""
 
-#: src/pages/Settings.jsx:272
+#: src/pages/Settings.jsx:262
 msgid "Attacks blocked, plugin issues and lockouts, once a week."
 msgstr ""
 
-#: src/pages/Settings.jsx:290
+#: src/pages/Settings.jsx:280
 msgid "Keep traffic log for"
 msgstr ""
 
-#: src/pages/Settings.jsx:296
+#: src/pages/Settings.jsx:286
 #: src/pages/TwoFactor.jsx:357
 #: src/pages/TwoFactor.jsx:385
 msgid "7 days"
 msgstr ""
 
-#: src/pages/Settings.jsx:297
+#: src/pages/Settings.jsx:287
 #: src/pages/TwoFactor.jsx:389
 msgid "30 days"
 msgstr ""
 
-#: src/pages/Settings.jsx:298
+#: src/pages/Settings.jsx:288
 msgid "90 days"
 msgstr ""
 
-#: src/pages/Settings.jsx:304
+#: src/pages/Settings.jsx:294
 msgid "Visitor IP source"
 msgstr ""
 
-#: src/pages/Settings.jsx:307
+#: src/pages/Settings.jsx:297
 msgid "Wrong source makes every visitor look like one IP."
 msgstr ""
 
-#: src/pages/Settings.jsx:314
+#: src/pages/Settings.jsx:304
 msgid "REMOTE_ADDR (direct)"
 msgstr ""
 
-#: src/pages/Settings.jsx:318
+#: src/pages/Settings.jsx:308
 msgid "CF-Connecting-IP (Cloudflare)"
 msgstr ""
 
-#: src/pages/Settings.jsx:325
+#: src/pages/Settings.jsx:315
 msgid "X-Forwarded-For (other proxy)"
 msgstr ""
 
-#: src/pages/Settings.jsx:340
+#: src/pages/Settings.jsx:330
 msgid "Core file integrity"
 msgstr ""
 
-#: src/pages/Settings.jsx:352
+#: src/pages/Settings.jsx:342
 msgid "Integrity scan finished"
 msgstr ""
 
-#: src/pages/Settings.jsx:360
-#: src/pages/Settings.jsx:446
+#: src/pages/Settings.jsx:350
+#: src/pages/Settings.jsx:436
 msgid "Scanning…"
 msgstr ""
 
-#: src/pages/Settings.jsx:361
-#: src/pages/Settings.jsx:447
+#: src/pages/Settings.jsx:351
+#: src/pages/Settings.jsx:437
 msgid "Scan now"
 msgstr ""
 
-#: src/pages/Settings.jsx:365
+#: src/pages/Settings.jsx:355
 msgid "Check core files against WordPress.org"
 msgstr ""
 
-#: src/pages/Settings.jsx:379
+#: src/pages/Settings.jsx:369
 msgid "These core files do not match what WordPress.org published for your version."
 msgstr ""
 
-#: src/pages/Settings.jsx:403
+#: src/pages/Settings.jsx:393
 msgid "Plugin vulnerabilities"
 msgstr ""
 
 #. translators: 1: relative time, 2: plugins checked, 3: findings phrase, already pluralised.
-#: src/pages/Settings.jsx:408
+#: src/pages/Settings.jsx:398
 #, js-format
 msgid "Last run %1$s · %2$d plugins checked · %3$s"
 msgstr ""
 
 #. translators: %d: number of vulnerable plugins found.
-#: src/pages/Settings.jsx:416
+#: src/pages/Settings.jsx:406
 #, js-format
 msgid "%d needs attention"
 msgid_plural "%d need attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/pages/Settings.jsx:425
+#: src/pages/Settings.jsx:415
 msgid "Matches your installed plugins against the advisory feed."
 msgstr ""
 
-#: src/pages/Settings.jsx:438
+#: src/pages/Settings.jsx:428
 msgid "Vulnerability scan finished"
 msgstr ""
 
-#: src/pages/Settings.jsx:456
-msgid "No shortcodes yet"
-msgstr ""
-
-#: src/pages/Settings.jsx:457
-msgid "TekSecurity does not add any shortcodes at the moment. When the two-factor sign-in screen can be placed on your own page, its shortcode will be listed here to copy."
-msgstr ""
-
-#: src/pages/Settings.jsx:469
+#: src/pages/Settings.jsx:448
 msgid "Settings sections"
 msgstr ""
 
-#: src/pages/Settings.jsx:495
+#: src/pages/Settings.jsx:474
 msgid "Unsaved changes"
 msgstr ""
 
-#: src/pages/Settings.jsx:512
+#: src/pages/Settings.jsx:491
 msgid "Run setup again"
 msgstr ""
 
-#: src/pages/Settings.jsx:522
+#: src/pages/Settings.jsx:501
 msgid "Discard"
 msgstr ""
 
-#: src/pages/Settings.jsx:531
+#: src/pages/Settings.jsx:510
 msgid "Save settings"
 msgstr ""
 

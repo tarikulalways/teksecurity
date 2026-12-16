@@ -88,12 +88,13 @@ class PluginsController extends Controller {
 	}
 
 	/**
-	 * Installing an update needs the stronger capability.
+	 * Installing an update needs the right to update plugins, on top of the
+	 * right every other route here asks for.
 	 *
 	 * @return bool
 	 */
 	public function update_permission() {
-		return current_user_can( 'update_plugins' );
+		return $this->permission() && current_user_can( 'update_plugins' );
 	}
 
 	/**

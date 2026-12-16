@@ -224,13 +224,13 @@ class Rules {
 				array(
 					'id'      => 'TS-PRIV-4002',
 					'name'    => 'Unauthorised option update',
-					'pattern' => '/\boption(_name)?(\[[^\]]*\])?\s*=\s*(default_role|users_can_register|siteurl|home|active_plugins)\b/i',
+					'pattern' => '/\boption(_name)?(\[[^\]]{0,200}\])?\s*=\s*(default_role|users_can_register|siteurl|home|active_plugins)\b/i',
 					'scope'   => array( 'query', 'body', 'pair' ),
 				),
 				array(
 					'id'      => 'TS-PRIV-4007',
 					'name'    => 'Role change by low-privilege user',
-					'pattern' => '/\brole[s]?(\[[^\]]*\])?\s*=\s*(administrator|super[\s_-]*admin)\b/i',
+					'pattern' => '/\brole[s]?(\[[^\]]{0,200}\])?\s*=\s*(administrator|super[\s_-]*admin)\b/i',
 					'scope'   => array( 'query', 'body', 'pair' ),
 				),
 			),
@@ -355,6 +355,59 @@ class Rules {
 		}
 
 		return isset( $names[ $rule_id ] ) ? $names[ $rule_id ] : $fallback;
+	}
+
+	/**
+	 * Translate the log messages TekSecurity writes itself.
+	 *
+	 * Like rule names they are stored in English. Anything else in the column
+	 * is what the visitor sent, and is returned untouched.
+	 *
+	 * @param string $rule_id Rule identifier.
+	 * @param string $payload Stored payload.
+	 * @return string
+	 */
+	public static function payload_label( $rule_id, $payload ) {
+		if ( '[hidden: sensitive field]' === $payload ) {
+			return __( '[hidden: sensitive field]', 'teksecurity' );
+		}
+
+		if ( 'TS-BF-7004' === $rule_id && 'XML-RPC authentication request' === $payload ) {
+			return __( 'XML-RPC authentication request', 'teksecurity' );
+		}
+
+		if ( 0 === strpos( $rule_id, 'TS-RL-' ) ) {
+			if ( 'This path is blocked completely' === $payload ) {
+				return __( 'This path is blocked completely', 'teksecurity' );
+			}
+
+			if ( 'Blocked for 10 minutes after going over the limit' === $payload ) {
+				return __( 'Blocked for 10 minutes after going over the limit', 'teksecurity' );
+			}
+
+			if ( preg_match( '/^(\d+) requests in 60 s \(limit (\d+)\)$/', $payload, $m ) ) {
+				/* translators: 1: requests seen, 2: the limit. */
+				return sprintf( __( '%1$d requests in 60 s (limit %2$d)', 'teksecurity' ), $m[1], $m[2] );
+			}
+		}
+
+		if ( 'TS-BF-7001' === $rule_id && preg_match( '/^log=(.*) · (\d+) failed attempts in (\d+) min$/u', $payload, $m ) ) {
+			/* translators: 1: username, 2: failed attempts, 3: minutes. */
+			return sprintf( __( 'log=%1$s · %2$d failed attempts in %3$d min', 'teksecurity' ), $m[1], $m[2], $m[3] );
+		}
+
+		if ( 'TS-BF-7005' === $rule_id && preg_match( '/^(\d+) wrong codes for (.*)$/', $payload, $m ) ) {
+			/* translators: 1: number of wrong codes, 2: username. */
+			return sprintf( __( '%1$d wrong codes for %2$s', 'teksecurity' ), $m[1], $m[2] );
+		}
+
+		$suffix = ' · contains PHP code';
+
+		if ( 'TS-UPL-6001' === $rule_id && substr( $payload, -strlen( $suffix ) ) === $suffix ) {
+			return substr( $payload, 0, -strlen( $suffix ) ) . ' · ' . __( 'contains PHP code', 'teksecurity' );
+		}
+
+		return $payload;
 	}
 
 	/**

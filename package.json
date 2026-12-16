@@ -6,14 +6,17 @@
   "private": true,
   "scripts": {
     "build": "wp-scripts build",
-    "dist": "npm run build && wp dist-archive . ..",
+    "dist": "node build-tools/build.mjs",
     "start": "wp-scripts start",
     "lint:js": "wp-scripts lint-js src",
     "format": "wp-scripts format src",
-    "makepot": "wp i18n make-pot . languages/teksecurity.pot --exclude=build,node_modules"
+    "makepot": "wp i18n make-pot . languages/teksecurity.pot --exclude=build,node_modules",
+    "dist:zip": "node build-tools/build.mjs --only=zip"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^30.7.0"
+    "@wordpress/scripts": "^30.7.0",
+    "archiver": "^8.0.0",
+    "ignore": "^7.0.18"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

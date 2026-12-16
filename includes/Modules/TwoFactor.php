@@ -119,6 +119,18 @@ class TwoFactor {
 	}
 
 	/**
+	 * Whether the user finished enrolment within the last few minutes.
+	 *
+	 * @param int $user_id User id.
+	 * @return bool
+	 */
+	public static function just_enrolled( $user_id ) {
+		$at = (int) get_user_meta( $user_id, self::META_ENABLED_AT, true );
+
+		return self::is_configured( $user_id ) && time() - $at <= self::TOKEN_LIFETIME * MINUTE_IN_SECONDS;
+	}
+
+	/**
 	 * The date by which a user must finish setting up, or null when there is no grace period.
 	 *
 	 * @param int $user_id User id.
@@ -213,6 +225,15 @@ class TwoFactor {
 			);
 		}
 
+		// An API login cannot be redirected to a code screen, so it is refused
+		// rather than let through on the password alone.
+		if ( self::is_api_request() && ( self::is_configured( $user->ID ) || self::must_enrol( $user->ID ) ) ) {
+			return new WP_Error(
+				'teksecurity_2fa_required',
+				__( '<strong>Two-factor sign-in required.</strong> Use an application password for this connection.', 'teksecurity' )
+			);
+		}
+
 		if ( self::is_configured( $user->ID ) ) {
 			$this->hand_off( $user, 'teksec_2fa' );
 		}
@@ -294,16 +315,14 @@ class TwoFactor {
 	/**
 	 * Whether this request authenticated with a machine credential.
 	 *
-	 * Application passwords, the REST API and XML-RPC cannot show a code
-	 * screen. An application password is itself a per-client credential the
-	 * owner can revoke on its own, so it stands in for the second factor.
+	 * An application password is a per-client credential the owner can revoke
+	 * on its own, so it stands in for the second factor. An account password
+	 * sent over REST or XML-RPC does not.
 	 *
 	 * @return bool
 	 */
 	public static function is_machine_request() {
-		$machine = ( defined( 'REST_REQUEST' ) && REST_REQUEST )
-			|| ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST )
-			|| ! empty( $GLOBALS['wp_rest_application_password_uuid'] );
+		$machine = ! empty( $GLOBALS['wp_rest_application_password_uuid'] );
 
 		/**
 		 * Filter whether two-factor is skipped for this request.
@@ -311,6 +330,16 @@ class TwoFactor {
 		 * @param bool $machine Whether the request used a machine credential.
 		 */
 		return (bool) apply_filters( 'teksecurity_2fa_skip', $machine );
+	}
+
+	/**
+	 * Whether this is a request that has no way to show the code screen.
+	 *
+	 * @return bool
+	 */
+	protected static function is_api_request() {
+		return ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+			|| ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST );
 	}
 
 	/* --------------------------------------------------------------------- *

@@ -157,7 +157,7 @@ class SettingsController extends Controller {
 		}
 
 		if ( isset( $alerts['email'] ) ) {
-			$email = sanitize_email( $alerts['email'] );
+			$email = is_string( $alerts['email'] ) ? sanitize_email( $alerts['email'] ) : '';
 			$level = $settings['alerts']['alerts'];
 
 			if ( 'off' !== $level && ! is_email( $email ) ) {
@@ -173,8 +173,10 @@ class SettingsController extends Controller {
 
 		$data = (array) $request->get_param( 'data' );
 
-		if ( isset( $data['retention'] ) ) {
-			$settings['data']['retention'] = (string) absint( $data['retention'] );
+		$retention = $this->choice( $data['retention'] ?? null, array( '7', '30', '90' ) );
+
+		if ( null !== $retention ) {
+			$settings['data']['retention'] = $retention;
 		}
 
 		if ( isset( $data['proxy'] ) && in_array( $data['proxy'], array( 'direct', 'cloudflare', 'proxy' ), true ) ) {
@@ -225,7 +227,8 @@ class SettingsController extends Controller {
 			$settings['alerts']['alerts'] = $alerts;
 		}
 
-		$email = sanitize_email( (string) $request->get_param( 'email' ) );
+		$email = $request->get_param( 'email' );
+		$email = is_string( $email ) ? sanitize_email( $email ) : '';
 		if ( 'off' !== $settings['alerts']['alerts'] ) {
 			if ( ! is_email( $email ) ) {
 				return new WP_Error(

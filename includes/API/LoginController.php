@@ -101,9 +101,16 @@ class LoginController extends Controller {
 			$settings['login']['attempts'] = max( 2, min( 20, (int) $request->get_param( 'attempts' ) ) );
 		}
 
-		foreach ( array( 'lockout', 'window' ) as $key ) {
-			if ( null !== $request->get_param( $key ) ) {
-				$settings['login'][ $key ] = (string) absint( $request->get_param( $key ) );
+		$choices = array(
+			'lockout' => array( '15', '30', '60', '1440' ),
+			'window'  => array( '5', '15', '60' ),
+		);
+
+		foreach ( $choices as $key => $allowed ) {
+			$value = $this->choice( $request->get_param( $key ), $allowed );
+
+			if ( null !== $value ) {
+				$settings['login'][ $key ] = $value;
 			}
 		}
 

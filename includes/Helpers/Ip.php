@@ -56,8 +56,22 @@ class Ip {
 			$raw = Input::server( 'REMOTE_ADDR' );
 		}
 
-		// X-Forwarded-For may be a chain; the left-most entry is the client.
-		$candidate = trim( (string) strtok( (string) $raw, ',' ) );
+		$chain = array_map( 'trim', explode( ',', (string) $raw ) );
+		$hops  = 1;
+
+		if ( 'HTTP_X_FORWARDED_FOR' === $header ) {
+			/**
+			 * Filter how many trusted proxies append to X-Forwarded-For.
+			 *
+			 * Entries are read from the right, because each proxy appends to
+			 * whatever the visitor sent: the left-most entry can be forged.
+			 *
+			 * @param int $hops Number of proxies in front of the site.
+			 */
+			$hops = max( 1, (int) apply_filters( 'teksecurity_trusted_proxy_hops', 1 ) );
+		}
+
+		$candidate = $chain[ max( 0, count( $chain ) - $hops ) ];
 		$valid     = filter_var( $candidate, FILTER_VALIDATE_IP );
 
 		self::$current = $valid ? $valid : '0.0.0.0';
@@ -103,6 +117,11 @@ class Ip {
 		}
 
 		if ( false === strpos( $range, '/' ) ) {
+			// Compare the binary form: one IPv6 address has many spellings.
+			if ( filter_var( $ip, FILTER_VALIDATE_IP ) && filter_var( $range, FILTER_VALIDATE_IP ) ) {
+				return inet_pton( $ip ) === inet_pton( $range );
+			}
+
 			return $ip === $range;
 		}
 

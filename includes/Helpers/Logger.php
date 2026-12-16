@@ -48,11 +48,11 @@ class Logger {
 			'rule_name'   => self::clean( $event['rule_name'] ?? '', 190 ),
 			'action'      => 'logged' === ( $event['action'] ?? '' ) ? 'logged' : 'blocked',
 			'method'      => self::clean( $event['method'] ?? 'GET', 10 ),
-			'path'        => substr( esc_url_raw( (string) ( $event['path'] ?? '' ) ), 0, 2000 ),
+			'path'        => substr( esc_url_raw( self::redact_query( $event['path'] ?? '' ) ), 0, 2000 ),
 			'matched_in'  => self::clean( $event['matched_in'] ?? '', 190 ),
 			'payload'     => self::is_secret_field( $event['matched_in'] ?? '' )
 				? '[hidden: sensitive field]'
-				: self::evidence( $event['payload'] ?? '', 2000 ),
+				: self::evidence( self::redact_query( $event['payload'] ?? '' ), 2000 ),
 			'ip'          => self::clean( $ip, 45 ),
 			'country'     => self::clean( $event['country'] ?? Ip::country( $ip ), 2 ),
 			'user_agent'  => self::clean( $event['user_agent'] ?? Ip::user_agent(), 500 ),
@@ -91,8 +91,40 @@ class Logger {
 	protected static function is_secret_field( $matched_in ) {
 		$name = (string) strtok( (string) $matched_in, ' ' );
 
-		return 1 === preg_match( '/pass|pwd|secret|token|nonce|auth|key|otp|2fa|code|cvv|card|cookie/i', $name )
+		return self::is_secret_name( $name )
 			|| false !== strpos( (string) $matched_in, '(cookie)' );
+	}
+
+	/**
+	 * Whether a parameter name says its value must not be stored.
+	 *
+	 * @param string $name Parameter name.
+	 * @return bool
+	 */
+	protected static function is_secret_name( $name ) {
+		// "auth(?!or)": `author` is an ordinary field and useful evidence.
+		return 1 === preg_match( '/pass|pwd|secret|token|nonce|auth(?!or)|key|otp|2fa|code|cvv|card|cookie/i', $name );
+	}
+
+	/**
+	 * Blank the secret values in a URL's query string.
+	 *
+	 * A password-reset key or login token travels in the address, so the path
+	 * of a blocked request needs the same care as its fields.
+	 *
+	 * @param mixed $text URL, or text holding one.
+	 * @return string
+	 */
+	protected static function redact_query( $text ) {
+		return (string) preg_replace_callback(
+			'/([?&])([^=&#?]+)=([^&#\s]*)/',
+			static function ( $part ) {
+				return self::is_secret_name( rawurldecode( $part[2] ) )
+					? $part[1] . $part[2] . '=hidden'
+					: $part[0];
+			},
+			(string) $text
+		);
 	}
 
 	/**
@@ -345,7 +377,7 @@ class Logger {
 			'method'     => $row['method'],
 			'path'       => $row['path'],
 			'matchedIn'  => $row['matched_in'],
-			'payload'    => $row['payload'],
+			'payload'    => Rules::payload_label( $row['rule_id'], $row['payload'] ),
 			'ip'         => $row['ip'],
 			'country'    => $row['country'],
 			'userAgent'  => $row['user_agent'],
